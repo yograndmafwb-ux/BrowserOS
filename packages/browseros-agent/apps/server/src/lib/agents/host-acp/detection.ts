@@ -4,6 +4,7 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
+import { logger } from '../../logger'
 import {
   type HostCommandRunner,
   type ResolvedHostBinary,
@@ -110,7 +111,13 @@ export async function detectHostAdapter(
     platform,
     resolveBinary,
     resolveBundledNativeBinary: resolveBundledNative,
-  }).catch(() => null)
+  }).catch((err) => {
+    logger.debug('Native CLI resolution failed', {
+      adapter,
+      error: err instanceof Error ? err.message : String(err),
+    })
+    return null
+  })
   const launch = await detectAdapterLaunch({
     adapter,
     nativeCli,
@@ -218,12 +225,23 @@ async function detectAdapterLaunch(input: {
     return { source: 'bundled-bun', packageCacheState: 'unknown' }
   }
 
-  const npx = await input.resolveBinary('npx').catch(() => null)
+  const npx = await input.resolveBinary('npx').catch((err) => {
+    logger.debug('npx binary resolution failed', {
+      error: err instanceof Error ? err.message : String(err),
+    })
+    return null
+  })
   if (!npx) return { source: 'none', packageCacheState: 'unknown' }
 
   const cached = await input
     .probePackageCache(config.acpPackageName, config.acpPackageVersionRange)
-    .catch(() => false)
+    .catch((err) => {
+      logger.debug('Package cache probe failed', {
+        packageName: config.acpPackageName,
+        error: err instanceof Error ? err.message : String(err),
+      })
+      return false
+    })
   return {
     source: 'host-npx',
     packageCacheState: cached ? 'cached' : 'fetch-required',
@@ -238,7 +256,13 @@ async function probeVersion(
   const result = await runCommand(binary.path, ['--version'], {
     env: binary.env,
     timeoutMs,
-  }).catch(() => null)
+  }).catch((err) => {
+    logger.debug('Version probe command failed', {
+      binaryPath: binary.path,
+      error: err instanceof Error ? err.message : String(err),
+    })
+    return null
+  })
   if (!result || result.exitCode !== 0) return { ok: false }
   const firstLine = result.stdout.trim().split(/\r?\n/)[0]?.trim()
   return {
@@ -259,7 +283,13 @@ async function probeAuth(
     const result = await runCommand(binary.path, ['auth', 'status'], {
       env: binary.env,
       timeoutMs,
-    }).catch(() => null)
+    }).catch((err) => {
+      logger.debug('Auth status probe failed', {
+        adapter,
+        error: err instanceof Error ? err.message : String(err),
+      })
+      return null
+    })
     if (!result) return 'unknown'
     return result.exitCode === 0 ? 'authenticated' : 'unauthenticated'
   }
@@ -268,7 +298,13 @@ async function probeAuth(
   const status = await runCommand(binary.path, ['login', 'status'], {
     env: binary.env,
     timeoutMs: timeoutPerCodexAuthProbe,
-  }).catch(() => null)
+  }).catch((err) => {
+    logger.debug('Login status probe failed', {
+      adapter,
+      error: err instanceof Error ? err.message : String(err),
+    })
+    return null
+  })
   if (status) {
     if (status.exitCode === 0) return 'authenticated'
     if (!isUnsupportedCodexStatus(status)) return 'unauthenticated'
@@ -277,7 +313,13 @@ async function probeAuth(
   const doctor = await runCommand(binary.path, ['doctor'], {
     env: binary.env,
     timeoutMs: timeoutPerCodexAuthProbe,
-  }).catch(() => null)
+  }).catch((err) => {
+    logger.debug('Doctor probe failed', {
+      adapter,
+      error: err instanceof Error ? err.message : String(err),
+    })
+    return null
+  })
   if (!doctor) return 'unknown'
   const output = `${doctor.stdout}\n${doctor.stderr}`.toLowerCase()
   if (

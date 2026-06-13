@@ -79,7 +79,7 @@ export async function detectMcpTransport(
       transport = 'sse'
     }
   } catch (error) {
-    logger.debug('MCP transport probe failed', {
+    logger.warn('MCP transport probe failed, falling back to SSE', {
       url,
       error: error instanceof Error ? error.message : String(error),
     })

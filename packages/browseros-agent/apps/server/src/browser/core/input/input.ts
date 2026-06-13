@@ -1,4 +1,5 @@
 import type { ProtocolApi } from '@browseros/cdp-protocol/protocol-api'
+import { logger } from '../../../lib/logger'
 import type { Observer } from '../observer/observer'
 import type { PageManager } from '../pages'
 import {
@@ -378,7 +379,12 @@ export class Input {
         return await action(await this.pageSession())
       } catch (error) {
         if (attempt > 0 || !isRetryableCdpSessionError(error)) throw error
-        await this.pages.refresh(this.pageId).catch(() => undefined)
+        await this.pages.refresh(this.pageId).catch((err) => {
+          logger.debug('Page session refresh failed during retry', {
+            pageId: this.pageId,
+            error: err instanceof Error ? err.message : String(err),
+          })
+        })
       }
     }
   }

@@ -2,6 +2,7 @@ import { tmpdir } from 'node:os'
 import { resolve } from 'node:path'
 import type { z } from 'zod'
 import type { Browser } from '../browser/browser'
+import { logger } from '../lib/logger'
 import { ToolResponse, type ToolResult } from './response'
 
 export interface ToolDefinition {
@@ -76,6 +77,11 @@ export async function executeTool(
     await tool.handler(args, ctx, response)
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err)
+    logger.error(`Tool handler threw an unhandled error`, {
+      tool: tool.name,
+      error: message,
+      stack: err instanceof Error ? err.stack : undefined,
+    })
     response.error(`Internal error in ${tool.name}: ${message}`)
   }
 

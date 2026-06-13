@@ -12,13 +12,17 @@ adapter
   .then((v) => {
     versions.chromium = v
   })
-  .catch(() => {})
+  .catch(() => {
+    // Version unavailable — metrics will omit chromium_version
+  })
 adapter
   .getBrowserosVersion()
   .then((v) => {
     versions.browseros = v
   })
-  .catch(() => {})
+  .catch(() => {
+    // Version unavailable — metrics will omit browseros_version
+  })
 
 /** @public */
 export function track(
@@ -36,5 +40,7 @@ export function track(
       ...(versions.browseros && { browseros_version: versions.browseros }),
       ...properties,
     })
-    .catch(() => {})
+    .catch(() => {
+      // Metric delivery is best-effort; never block the UI
+    })
 }

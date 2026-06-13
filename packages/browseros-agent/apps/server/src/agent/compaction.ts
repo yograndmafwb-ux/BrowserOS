@@ -86,7 +86,12 @@ async function callSummarizer(
     return text || null
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error)
-    logger.warn(`${logLabel} failed`, { error: message })
+    const isAbort = error instanceof Error && error.name === 'AbortError'
+    logger.warn(`${logLabel} failed`, {
+      error: message,
+      aborted: isAbort,
+      messageCount: messages.length,
+    })
     return null
   } finally {
     clearTimeout(timeout)

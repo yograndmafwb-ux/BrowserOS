@@ -139,7 +139,11 @@ export class WaitForHelper {
         }
         return
       })
-      .catch((error) => logger.error(error))
+      .catch((error) => {
+        logger.error('Navigation promise rejected', {
+          error: error instanceof Error ? error.message : String(error),
+        })
+      })
 
     try {
       await action()
