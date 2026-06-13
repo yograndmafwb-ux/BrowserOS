@@ -68,7 +68,7 @@ async function assertPortAvailable(port: number): Promise<void> {
 export async function createHttpServer(config: HttpServerConfig) {
   const {
     port,
-    host = '0.0.0.0',
+    host = '127.0.0.1',
     browserosId,
     executionDir,
     resourcesDir,
@@ -192,11 +192,15 @@ export async function createHttpServer(config: HttpServerConfig) {
       stack: error.stack,
     })
 
+    const isDev = process.env.NODE_ENV === 'development'
+
     return c.json(
       {
         error: {
           name: 'InternalServerError',
-          message: error.message || 'An unexpected error occurred',
+          message: isDev
+            ? error.message || 'An unexpected error occurred'
+            : 'An unexpected error occurred',
           code: 'INTERNAL_SERVER_ERROR',
           statusCode: 500,
         },

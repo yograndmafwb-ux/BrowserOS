@@ -27,9 +27,9 @@ describe('requireTrustedOrigin', () => {
     resetAllowedOriginsForTesting()
   })
 
-  it('passes when no Origin header is set', async () => {
+  it('rejects when no Origin header is set and not from localhost', async () => {
     const res = await buildApp().request('/probe')
-    expect(res.status).toBe(200)
+    expect(res.status).toBe(403)
   })
 
   it('passes when Origin matches the allowlist', async () => {
