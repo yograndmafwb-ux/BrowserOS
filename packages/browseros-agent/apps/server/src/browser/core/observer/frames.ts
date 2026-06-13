@@ -1,4 +1,5 @@
 import type { ProtocolApi } from '@browseros/cdp-protocol/protocol-api'
+import { logger } from '../../../lib/logger'
 import type { CdpConnection, FrameId, SessionId } from '../connection'
 
 interface AttachedParams {
@@ -47,7 +48,12 @@ export class FrameRegistry {
       autoAttach: true,
       waitForDebuggerOnStart: false,
       flatten: true,
-    }).catch(() => {})
+    }).catch((err) => {
+      logger.debug('setAutoAttach failed for page', {
+        pageId,
+        error: err instanceof Error ? err.message : String(err),
+      })
+    })
   }
 
   /**
@@ -76,11 +82,27 @@ export class FrameRegistry {
     if (params.targetInfo?.type !== 'iframe') return
     this.oopifSessions.set(params.targetInfo.targetId, params.sessionId)
     const session = this.cdp.session(params.sessionId)
+    const targetId = params.targetInfo.targetId
     if (params.waitingForDebugger) {
-      await session.Runtime.runIfWaitingForDebugger().catch(() => {})
+      await session.Runtime.runIfWaitingForDebugger().catch((err) => {
+        logger.debug('runIfWaitingForDebugger failed for OOPIF', {
+          targetId,
+          error: err instanceof Error ? err.message : String(err),
+        })
+      })
     }
-    await session.DOM.enable().catch(() => {})
-    await session.Accessibility.enable().catch(() => {})
+    await session.DOM.enable().catch((err) => {
+      logger.debug('DOM.enable failed for OOPIF', {
+        targetId,
+        error: err instanceof Error ? err.message : String(err),
+      })
+    })
+    await session.Accessibility.enable().catch((err) => {
+      logger.debug('Accessibility.enable failed for OOPIF', {
+        targetId,
+        error: err instanceof Error ? err.message : String(err),
+      })
+    })
   }
 
   private onDetached(params: DetachedParams): void {

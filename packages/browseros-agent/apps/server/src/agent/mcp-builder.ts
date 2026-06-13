@@ -90,7 +90,9 @@ async function connectMcpClient(
     logger.warn('Failed to connect MCP client, skipping', {
       name: spec.name,
       url: spec.url,
+      transport: spec.transport,
       error: error instanceof Error ? error.message : String(error),
+      stack: error instanceof Error ? error.stack : undefined,
     })
     return null
   }

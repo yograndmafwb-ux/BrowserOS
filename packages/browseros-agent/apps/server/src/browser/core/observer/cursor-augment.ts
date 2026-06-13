@@ -1,4 +1,5 @@
 import type { ProtocolApi } from '@browseros/cdp-protocol/protocol-api'
+import { logger } from '../../../lib/logger'
 
 // Finds elements that behave as interactive but carry no ARIA role (cursor:pointer divs, onclick
 // handlers, tabindex, contenteditable) — the SPA pattern the accessibility tree misses. Tags each
@@ -81,7 +82,11 @@ export async function findCursorHits(
     expression:
       "document.querySelectorAll('[data-__bcid]').forEach(function(e){e.removeAttribute('data-__bcid')})",
     returnByValue: true,
-  }).catch(() => {})
+  }).catch((err) => {
+    logger.debug('Failed to clean up cursor-scan markers', {
+      error: err instanceof Error ? err.message : String(err),
+    })
+  })
 
   return hits
 }

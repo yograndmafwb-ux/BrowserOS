@@ -2,6 +2,7 @@ import { storage } from '@wxt-dev/storage'
 import { useEffect, useState } from 'react'
 import { sessionStorage } from '@/lib/auth/sessionStorage'
 import { sendScheduleMessage } from '@/lib/messaging/schedules/scheduleMessages'
+import { sentry } from '@/lib/sentry/sentry'
 import { createAlarmFromJob } from './createAlarmFromJob'
 import type { ScheduledJob, ScheduledJobRun } from './scheduleTypes'
 import { syncSchedulesToBackend } from './syncSchedulesToBackend'
@@ -173,13 +174,19 @@ export async function syncScheduledJobs(): Promise<void> {
 }
 
 export function setupScheduledJobsSyncToBackend(): () => void {
-  syncScheduledJobs().catch(() => {})
+  syncScheduledJobs().catch((err) => {
+    sentry.captureException(err, {
+      extra: { message: 'Initial scheduled jobs sync failed' },
+    })
+  })
 
   const unsubscribe = scheduledJobStorage.watch(async () => {
     try {
       await syncScheduledJobs()
-    } catch {
-      // Sync failed silently - will retry on next storage change
+    } catch (err) {
+      sentry.captureException(err, {
+        extra: { message: 'Scheduled jobs sync on storage change failed' },
+      })
     }
   })
 

@@ -223,7 +223,9 @@ function walk(node, ctx) {
       try {
         var idoc = el.contentDocument;
         if (idoc && idoc.body) return walk(idoc.body, ctx);
-      } catch(e) {}
+      } catch(e) {
+        // Cross-origin iframe — contentDocument access throws SecurityError
+      }
       var isrc = el.src || el.getAttribute('src');
       if (isrc) return '\\n\\n[iframe: ' + isrc + ']\\n\\n';
       return '';

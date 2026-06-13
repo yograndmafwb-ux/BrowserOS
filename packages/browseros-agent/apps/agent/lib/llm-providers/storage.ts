@@ -2,6 +2,7 @@ import { storage } from '@wxt-dev/storage'
 import { sessionStorage } from '@/lib/auth/sessionStorage'
 import { getBrowserOSAdapter } from '@/lib/browseros/adapter'
 import { BROWSEROS_PREFS } from '@/lib/browseros/prefs'
+import { sentry } from '@/lib/sentry/sentry'
 import type { LlmProviderConfig, LlmProvidersBackup } from './types'
 import { uploadLlmProvidersToGraphql } from './uploadLlmProvidersToGraphql'
 
@@ -74,13 +75,19 @@ export async function syncLlmProviders(): Promise<void> {
  * @public
  */
 export function setupLlmProvidersSyncToBackend(): () => void {
-  syncLlmProviders().catch(() => {})
+  syncLlmProviders().catch((err) => {
+    sentry.captureException(err, {
+      extra: { message: 'Initial LLM providers sync failed' },
+    })
+  })
 
   const unsubscribe = providersStorage.watch(async () => {
     try {
       await syncLlmProviders()
-    } catch {
-      // Sync failed silently - will retry on next storage change
+    } catch (err) {
+      sentry.captureException(err, {
+        extra: { message: 'LLM providers sync on storage change failed' },
+      })
     }
   })
   return unsubscribe

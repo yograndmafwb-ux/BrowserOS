@@ -294,7 +294,12 @@ export class AiSdkAgent {
 
   async dispose(): Promise<void> {
     for (const client of this._mcpClients) {
-      await client.close().catch(() => {})
+      await client.close().catch((err) => {
+        logger.debug('MCP client close failed during dispose', {
+          conversationId: this.conversationId,
+          error: err instanceof Error ? err.message : String(err),
+        })
+      })
     }
     logger.info('Agent disposed', { conversationId: this.conversationId })
   }

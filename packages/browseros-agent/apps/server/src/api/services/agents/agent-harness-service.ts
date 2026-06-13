@@ -500,7 +500,15 @@ export class AgentHarnessService {
       try {
         await this.writeHermesPerAgentProvider(agent.id, input)
       } catch (err) {
-        await this.agentStore.delete(agent.id).catch(() => {})
+        await this.agentStore.delete(agent.id).catch((deleteErr) => {
+          logger.warn('Failed to rollback agent store entry', {
+            agentId: agent.id,
+            error:
+              deleteErr instanceof Error
+                ? deleteErr.message
+                : String(deleteErr),
+          })
+        })
         await this.deleteHermesPerAgentProvider(agent.id).catch(
           (cleanupErr) => {
             logger.warn('Hermes provider config cleanup failed', {

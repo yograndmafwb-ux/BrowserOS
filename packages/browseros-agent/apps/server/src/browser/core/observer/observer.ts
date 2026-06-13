@@ -1,4 +1,5 @@
 import type { ProtocolApi } from '@browseros/cdp-protocol/protocol-api'
+import { logger } from '../../../lib/logger'
 import type { FrameId } from '../connection'
 import type { PageManager } from '../pages'
 import { diffSnapshots, type SnapshotDiff } from '../snapshot/diff'
@@ -87,9 +88,13 @@ export class Observer {
       frameId,
     )
     const nodes = await fetchAxTree(session, axParams)
-    const cursorHits = await findCursorHits(session).catch(
-      () => new Map<number, string[]>(),
-    )
+    const cursorHits = await findCursorHits(session).catch((err) => {
+      logger.debug('Cursor-interactive detection failed during capture', {
+        frameId,
+        error: err instanceof Error ? err.message : String(err),
+      })
+      return new Map<number, string[]>()
+    })
     const { text, iframes } = renderSnapshot(nodes, {
       refs,
       frameId,
@@ -111,7 +116,13 @@ export class Observer {
         refs,
         stitch.depth + 1,
         visited,
-      ).catch(() => '')
+      ).catch((err) => {
+        logger.debug('Child frame capture failed', {
+          childFrameId,
+          error: err instanceof Error ? err.message : String(err),
+        })
+        return ''
+      })
       if (childText) lines.splice(stitch.lineIndex + 1, 0, childText)
     }
     return lines.join('\n')
