@@ -32,6 +32,7 @@ import type {
   TurnFrame,
 } from '../../lib/agents/turns/active-turn-registry'
 import type { AgentHistoryPage, AgentStreamEvent } from '../../lib/agents/types'
+import { errorMessage } from '../../lib/serialize-error'
 import {
   type AgentDefinitionWithActivity,
   AgentHarnessService,
@@ -947,7 +948,7 @@ function handleAgentRouteError(c: Context<Env>, err: unknown) {
   if (err instanceof MessageQueueFullError) {
     return c.json({ error: err.message }, 429)
   }
-  const message = err instanceof Error ? err.message : String(err)
+  const message = errorMessage(err)
   return c.json({ error: message }, 500)
 }
 

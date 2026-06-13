@@ -21,6 +21,7 @@ import { initializeOAuth, shutdownOAuth } from '../lib/clients/oauth'
 import { getDb } from '../lib/db'
 import { logger } from '../lib/logger'
 import { Sentry } from '../lib/sentry'
+import { errorMessage } from '../lib/serialize-error'
 import { requireTrustedOrigin } from './middleware/require-trusted-origin'
 import { createAgentRoutes } from './routes/agents'
 import { createChatRoutes } from './routes/chat'
@@ -115,7 +116,7 @@ export async function createHttpServer(config: HttpServerConfig) {
           stopKlavisBackground()
           klavisRef.handle?.close().catch((err) =>
             logger.warn('Failed to close Klavis proxy transport', {
-              error: err instanceof Error ? err.message : String(err),
+              error: errorMessage(err),
             }),
           )
           onShutdown?.()

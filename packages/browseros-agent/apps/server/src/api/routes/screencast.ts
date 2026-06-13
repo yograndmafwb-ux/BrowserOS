@@ -8,6 +8,7 @@ import { Hono } from 'hono'
 import { upgradeWebSocket } from 'hono/bun'
 import type { Browser } from '../../browser/browser'
 import { logger } from '../../lib/logger'
+import { errorMessage } from '../../lib/serialize-error'
 import {
   ScreencastManager,
   type SubscribeHandle,
@@ -45,7 +46,7 @@ export function createScreencastRoute(deps: ScreencastRouteDeps) {
             logger.warn('screencast subscribe failed', {
               windowId,
               pageId,
-              error: err instanceof Error ? err.message : String(err),
+              error: errorMessage(err),
             })
             ws.close(
               1011,

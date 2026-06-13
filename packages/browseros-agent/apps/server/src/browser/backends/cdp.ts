@@ -8,6 +8,7 @@ import { EXIT_CODES } from '@browseros/shared/constants/exit-codes'
 import { CDP_LIMITS } from '@browseros/shared/constants/limits'
 import { TIMEOUTS } from '@browseros/shared/constants/timeouts'
 import { logger } from '../../lib/logger'
+import { errorMessage } from '../../lib/serialize-error'
 import type { CdpTarget, CdpBackend as ICdpBackend } from './types'
 
 interface PendingRequest {
@@ -428,7 +429,7 @@ class CdpBackend implements ICdpBackend {
       } catch (err) {
         clearTimeout(timer)
         this.pending.delete(id)
-        const msg = err instanceof Error ? err.message : String(err)
+        const msg = errorMessage(err)
         reject(new Error(`CDP send failed: ${msg}`))
 
         // send() failure likely means the socket is dead

@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { defineTool } from '../framework'
+import { formatHistoryItem } from './format'
 
 const historyItemSchema = z.object({
   id: z.string(),
@@ -40,16 +41,7 @@ export const search_history = defineTool({
     ]
 
     for (const item of items) {
-      const date = item.lastVisitTime
-        ? new Date(item.lastVisitTime).toISOString()
-        : 'Unknown date'
-      lines.push(`[${item.id}] ${item.title || 'Untitled'}`)
-      lines.push(`    ${item.url || 'No URL'}`)
-      lines.push(`    Last visited: ${date}`)
-      if (item.visitCount !== undefined) {
-        lines.push(`    Visit count: ${item.visitCount}`)
-      }
-      lines.push('')
+      lines.push(...formatHistoryItem(item), '')
     }
 
     response.text(lines.join('\n'))
@@ -89,16 +81,7 @@ export const get_recent_history = defineTool({
     ]
 
     for (const item of items) {
-      const date = item.lastVisitTime
-        ? new Date(item.lastVisitTime).toISOString()
-        : 'Unknown date'
-      lines.push(`[${item.id}] ${item.title || 'Untitled'}`)
-      lines.push(`    ${item.url || 'No URL'}`)
-      lines.push(`    ${date}`)
-      if (item.visitCount !== undefined) {
-        lines.push(`    Visits: ${item.visitCount}`)
-      }
-      lines.push('')
+      lines.push(...formatHistoryItem(item), '')
     }
 
     response.text(lines.join('\n'))

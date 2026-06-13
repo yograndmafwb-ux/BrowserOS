@@ -50,6 +50,7 @@ import type {
 } from '../../../lib/agents/types'
 import { getBrowserosDir } from '../../../lib/browseros-dir'
 import { logger } from '../../../lib/logger'
+import { errorMessage } from '../../../lib/serialize-error'
 
 export type AgentLiveness = 'working' | 'idle' | 'asleep' | 'error'
 
@@ -185,7 +186,7 @@ export class AgentHarnessService {
       }
     } catch (err) {
       logger.warn('Message queue boot drain failed', {
-        error: err instanceof Error ? err.message : String(err),
+        error: errorMessage(err),
       })
     }
   }
@@ -341,7 +342,7 @@ export class AgentHarnessService {
         logger.warn('Turn lifecycle listener threw', {
           agentId: agent.id,
           eventType: event.type,
-          error: err instanceof Error ? err.message : String(err),
+          error: errorMessage(err),
         })
       }
     }
@@ -423,7 +424,7 @@ export class AgentHarnessService {
       logger.warn('Queue drain failed; requeued message', {
         agentId,
         queuedId: next.id,
-        error: err instanceof Error ? err.message : String(err),
+        error: errorMessage(err),
       })
       try {
         await this.messageQueue.pushFront(agentId, next)
@@ -792,7 +793,7 @@ export class AgentHarnessService {
         }
       }
     } catch (err) {
-      lastErrorMessage = err instanceof Error ? err.message : String(err)
+      lastErrorMessage = errorMessage(err)
       const refreshed = this.turnRegistry.get(turnId)
       if (refreshed?.status === 'running') {
         this.turnRegistry.pushEvent(turnId, {

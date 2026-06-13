@@ -5,6 +5,7 @@
  */
 
 import { logger } from '../../logger'
+import { errorMessage } from '../../serialize-error'
 
 const CODEX_API_ENDPOINT = 'https://chatgpt.com/backend-api/codex/responses'
 
@@ -63,7 +64,7 @@ export function createCodexFetch(accountId?: string) {
         logger.warn(
           'Failed to inject Codex-required fields into request body',
           {
-            error: err instanceof Error ? err.message : String(err),
+            error: errorMessage(err),
           },
         )
       }

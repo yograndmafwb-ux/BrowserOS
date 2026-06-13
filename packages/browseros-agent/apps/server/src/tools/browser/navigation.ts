@@ -1,6 +1,9 @@
 import { z } from 'zod'
 import { logger } from '../../lib/logger'
+import { errorMessage } from '../../lib/serialize-error'
 import { defineTool, type ToolContext } from '../framework'
+import { guardNewtabOrigin } from './guards'
+import { pageInfoSchema, pageParam } from './params'
 
 // Best-effort: attach a page to a tab group. Failure is logged but
 // never propagated — the caller already created/moved the page and
@@ -19,27 +22,10 @@ async function joinTabGroup(
     logger.warn('Failed to attach tab to default tab group', {
       pageId,
       tabGroupId,
-      error: err instanceof Error ? err.message : String(err),
+      error: errorMessage(err),
     })
   }
 }
-
-const pageParam = z.number().describe('Page ID (from list_pages)')
-const pageInfoSchema = z.object({
-  pageId: z.number(),
-  targetId: z.string(),
-  tabId: z.number(),
-  url: z.string(),
-  title: z.string(),
-  isActive: z.boolean(),
-  isLoading: z.boolean(),
-  loadProgress: z.number(),
-  isPinned: z.boolean(),
-  isHidden: z.boolean(),
-  windowId: z.number().optional(),
-  index: z.number().optional(),
-  groupId: z.string().optional(),
-})
 
 export const get_active_page = defineTool({
   name: 'get_active_page',
@@ -111,16 +97,7 @@ export const navigate_page = defineTool({
       return
     }
 
-    if (
-      ctx.session?.origin === 'newtab' &&
-      ctx.session.originPageId !== undefined &&
-      args.page === ctx.session.originPageId
-    ) {
-      response.error(
-        'Cannot navigate the origin tab in new-tab mode — this would destroy the chat UI. Use `new_page` to open a background tab instead.',
-      )
-      return
-    }
+    if (guardNewtabOrigin(ctx, args.page, 'navigate', response)) return
 
     switch (args.action) {
       case 'url':
@@ -320,16 +297,7 @@ export const close_page = defineTool({
     action: z.literal('close_page'),
   }),
   handler: async (args, ctx, response) => {
-    if (
-      ctx.session?.origin === 'newtab' &&
-      ctx.session.originPageId !== undefined &&
-      args.page === ctx.session.originPageId
-    ) {
-      response.error(
-        'Cannot close the origin tab in new-tab mode — this would destroy the chat UI.',
-      )
-      return
-    }
+    if (guardNewtabOrigin(ctx, args.page, 'close', response)) return
 
     await ctx.browser.closePage(args.page)
     response.text(`Closed page ${args.page}`)

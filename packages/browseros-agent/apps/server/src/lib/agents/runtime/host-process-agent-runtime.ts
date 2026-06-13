@@ -11,6 +11,7 @@
  */
 
 import { logger } from '../../logger'
+import { errorMessage as getErrorMessage } from '../../serialize-error'
 import {
   type ResolvedHostBinary,
   resolveHostBinary,
@@ -169,10 +170,7 @@ export abstract class HostProcessAgentRuntime implements AgentRuntime {
       // unstamped so the next call re-probes; the inflight promise
       // above still prevents *concurrent* duplicates.
       this.binaryVersion = null
-      this.setState(
-        'cli_missing',
-        err instanceof Error ? err.message : String(err),
-      )
+      this.setState('cli_missing', getErrorMessage(err))
     }
   }
 
@@ -213,7 +211,7 @@ export abstract class HostProcessAgentRuntime implements AgentRuntime {
       } catch (err) {
         logger.warn('HostProcessAgentRuntime state listener threw', {
           adapterId: this.descriptor.adapterId,
-          error: err instanceof Error ? err.message : String(err),
+          error: getErrorMessage(err),
         })
       }
     }

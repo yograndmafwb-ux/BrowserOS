@@ -6,6 +6,7 @@
 
 import { randomUUID } from 'node:crypto'
 import { logger } from '../../logger'
+import { errorMessage } from '../../serialize-error'
 import { type AgentSessionId, MAIN_AGENT_SESSION_ID } from '../agent-types'
 import type { AgentStreamEvent } from '../types'
 
@@ -217,7 +218,7 @@ export class TurnRegistry {
       } catch (err) {
         logger.warn('Subscriber push threw; dropping subscriber', {
           turnId,
-          error: err instanceof Error ? err.message : String(err),
+          error: errorMessage(err),
         })
         turn.subscribers.delete(sub)
       }
