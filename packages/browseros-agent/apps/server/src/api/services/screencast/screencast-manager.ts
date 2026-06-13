@@ -9,6 +9,7 @@ import { SCREENCAST_LIMITS } from '@browseros/shared/constants/limits'
 import type { WSContext } from 'hono/ws'
 import type { Browser } from '../../../browser/browser'
 import { logger } from '../../../lib/logger'
+import { errorMessage } from '../../../lib/serialize-error'
 
 export interface ScreencastFrameMessage {
   type: 'frame'
@@ -77,7 +78,7 @@ export class ScreencastManager {
       logger.warn('screencast subscribe could not resolve', {
         windowId,
         pageId,
-        error: err instanceof Error ? err.message : String(err),
+        error: errorMessage(err),
       })
       this.send(ws, {
         type: 'status',
@@ -122,7 +123,7 @@ export class ScreencastManager {
         }).catch((err) => {
           logger.warn('screencastFrameAck failed', {
             targetId: resolved.targetId,
-            error: err instanceof Error ? err.message : String(err),
+            error: errorMessage(err),
           })
         })
       },
@@ -136,7 +137,7 @@ export class ScreencastManager {
     await resolved.session.Page.bringToFront().catch((err) => {
       logger.warn('bringToFront failed', {
         targetId: resolved.targetId,
-        error: err instanceof Error ? err.message : String(err),
+        error: errorMessage(err),
       })
     })
 
@@ -187,7 +188,7 @@ export class ScreencastManager {
       // Target may already be gone (tab closed, navigated). Best-effort.
       logger.warn('stopScreencast threw', {
         targetId: session.targetId,
-        error: err instanceof Error ? err.message : String(err),
+        error: errorMessage(err),
       })
     }
   }

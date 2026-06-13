@@ -2,8 +2,7 @@ import { TOOL_LIMITS } from '@browseros/shared/constants/limits'
 import { z } from 'zod'
 import { defineTool } from '../framework'
 import { writeTempToolOutputFile } from '../output-file'
-
-const pageParam = z.number().describe('Page ID (from list_pages)')
+import { pageParam } from './params'
 
 export const take_snapshot = defineTool({
   name: 'take_snapshot',

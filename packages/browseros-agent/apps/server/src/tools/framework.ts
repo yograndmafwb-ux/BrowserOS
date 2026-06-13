@@ -2,6 +2,7 @@ import { tmpdir } from 'node:os'
 import { resolve } from 'node:path'
 import type { z } from 'zod'
 import type { Browser } from '../browser/browser'
+import { errorMessage } from '../lib/serialize-error'
 import { ToolResponse, type ToolResult } from './response'
 
 export interface ToolDefinition {
@@ -75,7 +76,7 @@ export async function executeTool(
   try {
     await tool.handler(args, ctx, response)
   } catch (err) {
-    const message = err instanceof Error ? err.message : String(err)
+    const message = errorMessage(err)
     response.error(`Internal error in ${tool.name}: ${message}`)
   }
 

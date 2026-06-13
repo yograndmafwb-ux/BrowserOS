@@ -17,6 +17,7 @@
 
 import { OAUTH_CALLBACK_PORT } from '@browseros/shared/constants/ports'
 import { logger } from '../../logger'
+import { errorMessage } from '../../serialize-error'
 import type { OAuthTokenManager } from './token-manager'
 
 const MAX_BIND_ATTEMPTS = 5
@@ -126,7 +127,7 @@ export class OAuthCallbackServer {
           return htmlResponse(successPage())
         } catch (err) {
           logger.error('OAuth callback failed', {
-            error: err instanceof Error ? err.message : String(err),
+            error: errorMessage(err),
           })
           return htmlResponse(
             errorPage(

@@ -10,6 +10,7 @@
 
 import { Jimp } from 'jimp'
 import { logger } from '../../logger'
+import { errorMessage } from '../../serialize-error'
 
 const MAX_LONG_SIDE = 2048
 const MAX_SHORT_SIDE = 768
@@ -67,7 +68,7 @@ async function shrinkImages(body: Record<string, unknown>): Promise<void> {
         if (resized) part.image_url.url = resized
       } catch (err) {
         logger.warn('Failed to resize image for Copilot', {
-          error: err instanceof Error ? err.message : String(err),
+          error: errorMessage(err),
         })
       }
     }

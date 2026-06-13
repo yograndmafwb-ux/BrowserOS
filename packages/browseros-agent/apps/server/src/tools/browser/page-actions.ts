@@ -3,11 +3,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { z } from 'zod'
 import { defineTool, resolveWorkingPath } from '../framework'
-
-const pageParam = z.number().describe('Page ID (from list_pages)')
-const elementParam = z
-  .number()
-  .describe('Element ID from snapshot (the number in [N])')
+import { elementParam, pageParam } from './params'
 
 export const save_pdf = defineTool({
   name: 'save_pdf',

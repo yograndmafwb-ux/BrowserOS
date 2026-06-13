@@ -20,6 +20,7 @@ import {
 } from 'acpx/runtime'
 import { getBrowserosDir } from '../../browseros-dir'
 import { logger } from '../../logger'
+import { errorMessage } from '../../serialize-error'
 import {
   type AgentDefinition,
   type AgentHistoryEntry,
@@ -699,11 +700,11 @@ function createAcpxEventStream(
           adapter: input.agent.adapter,
           sessionKey: prepared.runtimeSessionKey,
           browserosSessionKey: input.sessionKey,
-          error: err instanceof Error ? err.message : String(err),
+          error: errorMessage(err),
         })
         controller.enqueue({
           type: 'error',
-          message: err instanceof Error ? err.message : String(err),
+          message: errorMessage(err),
         })
         controller.close()
       })
@@ -887,13 +888,13 @@ async function applyRuntimeControls(
       sessionKey: input.sessionKey,
       key,
       value: input.agent.reasoningEffort,
-      error: err instanceof Error ? err.message : String(err),
+      error: errorMessage(err),
     })
     events.push({
       type: 'status',
-      text: `Could not apply ${key}=${input.agent.reasoningEffort}; continuing with the adapter default. ${
-        err instanceof Error ? err.message : String(err)
-      }`,
+      text: `Could not apply ${key}=${input.agent.reasoningEffort}; continuing with the adapter default. ${errorMessage(
+        err,
+      )}`,
     })
   }
   return events
@@ -934,14 +935,14 @@ async function applyPermissionBypass(
       adapter: input.agent.adapter,
       sessionKey: input.sessionKey,
       mode: 'bypassPermissions',
-      error: err instanceof Error ? err.message : String(err),
+      error: errorMessage(err),
     })
     return [
       {
         type: 'status',
-        text: `Could not apply Claude bypassPermissions mode; continuing with the adapter default. ${
-          err instanceof Error ? err.message : String(err)
-        }`,
+        text: `Could not apply Claude bypassPermissions mode; continuing with the adapter default. ${errorMessage(
+          err,
+        )}`,
       },
     ]
   }

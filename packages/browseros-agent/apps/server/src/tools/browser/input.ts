@@ -1,10 +1,7 @@
 import { z } from 'zod'
 import { defineTool } from '../framework'
-
-const pageParam = z.number().describe('Page ID (from list_pages)')
-const elementParam = z
-  .number()
-  .describe('Element ID from snapshot (the number in [N])')
+import { formatCoords } from './format'
+import { elementParam, pageParam } from './params'
 
 export const click = defineTool({
   name: 'click',
@@ -33,9 +30,7 @@ export const click = defineTool({
       button: args.button,
       clickCount: args.clickCount,
     })
-    const coordText = coords
-      ? ` at (${Math.round(coords.x)}, ${Math.round(coords.y)})`
-      : ''
+    const coordText = coords ? ` at ${formatCoords(coords)}` : ''
     response.text(`Clicked [${args.element}]${coordText}`)
     response.data({
       action: 'click',
@@ -157,9 +152,7 @@ export const hover = defineTool({
   }),
   handler: async (args, ctx, response) => {
     const coords = await ctx.browser.hover(args.page, args.element)
-    response.text(
-      `Hovered over [${args.element}] at (${Math.round(coords.x)}, ${Math.round(coords.y)})`,
-    )
+    response.text(`Hovered over [${args.element}] at ${formatCoords(coords)}`)
     response.data({ action: 'hover', page: args.page, element: args.element })
   },
 })
@@ -211,9 +204,7 @@ export const fill = defineTool({
       args.text,
       args.clear,
     )
-    const coordText = coords
-      ? ` at (${Math.round(coords.x)}, ${Math.round(coords.y)})`
-      : ''
+    const coordText = coords ? ` at ${formatCoords(coords)}` : ''
     response.text(
       `Typed ${args.text.length} characters into [${args.element}]${coordText}`,
     )
@@ -286,7 +277,7 @@ export const drag = defineTool({
         ? `[${args.targetElement}]`
         : `(${args.targetX}, ${args.targetY})`
     response.text(
-      `Dragged [${args.sourceElement}] (${Math.round(coords.from.x)}, ${Math.round(coords.from.y)}) \u2192 ${target} (${Math.round(coords.to.x)}, ${Math.round(coords.to.y)})`,
+      `Dragged [${args.sourceElement}] ${formatCoords(coords.from)} \u2192 ${target} ${formatCoords(coords.to)}`,
     )
     response.data({
       action: 'drag',

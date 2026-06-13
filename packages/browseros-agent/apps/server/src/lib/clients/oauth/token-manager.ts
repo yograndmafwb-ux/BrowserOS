@@ -7,6 +7,7 @@
 import { OAUTH_CALLBACK_PORT } from '@browseros/shared/constants/ports'
 import { TIMEOUTS } from '@browseros/shared/constants/timeouts'
 import { logger } from '../../logger'
+import { errorMessage } from '../../serialize-error'
 import type { OAuthCallbackServer } from './callback-server'
 import { getOAuthProvider, type OAuthProviderConfig } from './providers'
 
@@ -358,7 +359,7 @@ export class OAuthTokenManager {
         // Transient network error — loop continues to retry
         logger.warn('Device code poll request failed, retrying', {
           provider: providerId,
-          error: err instanceof Error ? err.message : String(err),
+          error: errorMessage(err),
         })
       }
     }
