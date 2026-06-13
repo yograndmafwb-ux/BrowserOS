@@ -6,11 +6,29 @@
 
 import type { MiddlewareHandler } from 'hono'
 import { isAllowedOrigin } from '../utils/cors'
+import { isLocalhostRequest } from '../utils/security'
 
 export function requireTrustedOrigin(): MiddlewareHandler {
   return async (c, next) => {
     const origin = c.req.header('Origin')
-    if (origin !== undefined && !isAllowedOrigin(origin)) {
+    if (origin !== undefined) {
+      if (!isAllowedOrigin(origin)) {
+        return c.json(
+          {
+            error: {
+              name: 'ForbiddenOrigin',
+              message: 'Origin not allowed',
+              code: 'FORBIDDEN_ORIGIN',
+              statusCode: 403,
+            },
+          },
+          403,
+        )
+      }
+      return next()
+    }
+
+    if (!isLocalhostRequest(c)) {
       return c.json(
         {
           error: {
@@ -23,6 +41,7 @@ export function requireTrustedOrigin(): MiddlewareHandler {
         403,
       )
     }
+
     return next()
   }
 }

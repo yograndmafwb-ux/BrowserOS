@@ -7,9 +7,26 @@
  */
 
 import { Hono } from 'hono'
-import { getOAuthProvider } from '../../lib/clients/oauth/providers'
+import {
+  getOAuthProvider,
+  OAUTH_PROVIDERS,
+} from '../../lib/clients/oauth/providers'
 import type { OAuthTokenManager } from '../../lib/clients/oauth/token-manager'
 import { logger } from '../../lib/logger'
+
+const VALID_PROVIDER_IDS = new Set(Object.keys(OAUTH_PROVIDERS))
+
+const TRUSTED_REDIRECT_HOSTS = new Set(['127.0.0.1', 'localhost'])
+
+function isSafeRedirectUrl(url: string | undefined): boolean {
+  if (!url) return true
+  try {
+    const parsed = new URL(url)
+    return TRUSTED_REDIRECT_HOSTS.has(parsed.hostname)
+  } catch {
+    return false
+  }
+}
 
 interface OAuthRouteDeps {
   tokenManager: OAuthTokenManager
@@ -23,9 +40,17 @@ export function createOAuthRoutes(deps: OAuthRouteDeps) {
       const providerId = c.req.param('provider')
       const redirectBackUrl = c.req.query('redirect')
 
+      if (!VALID_PROVIDER_IDS.has(providerId)) {
+        return c.json({ error: 'Unknown OAuth provider' }, 400)
+      }
+
+      if (!isSafeRedirectUrl(redirectBackUrl)) {
+        return c.json({ error: 'Invalid redirect URL' }, 400)
+      }
+
       const provider = getOAuthProvider(providerId)
       if (!provider) {
-        return c.text(`Unknown OAuth provider: ${providerId}`, 400)
+        return c.json({ error: 'Unknown OAuth provider' }, 400)
       }
 
       try {
@@ -68,8 +93,9 @@ export function createOAuthRoutes(deps: OAuthRouteDeps) {
 
     .post('/:provider/token', async (c) => {
       const providerId = c.req.param('provider')
-      const provider = getOAuthProvider(providerId)
-      if (!provider) return c.text(`Unknown OAuth provider: ${providerId}`, 400)
+      if (!VALID_PROVIDER_IDS.has(providerId)) {
+        return c.json({ error: 'Unknown OAuth provider' }, 400)
+      }
 
       try {
         const body = await c.req.json()
